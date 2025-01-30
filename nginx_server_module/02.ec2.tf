@@ -1,0 +1,26 @@
+resource "aws_instance" "nginx_server" {
+  ami           = var.ami_id
+  instance_type = var.instance_type
+
+  user_data = <<-EOF
+              #!/bin/bash
+              sudo yum update -y
+              sudo yum install nginx -y
+              sudo systemctl start nginx
+              sudo systemctl enable nginx
+              EOF
+
+  key_name = aws_key_pair.nginx-server-ssh.key_name
+
+  vpc_security_group_ids = [
+    aws_security_group.nginx-server-sg.id
+  ]
+
+  tags = {
+    Name        = var.server_name
+    Environment = var.environment
+    Owner       = "edcilo"
+    Team        = "devops"
+    Project     = "terraform"
+  }
+}
